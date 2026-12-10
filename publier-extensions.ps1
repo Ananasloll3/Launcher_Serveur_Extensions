@@ -1,4 +1,4 @@
-# ─────────────────────────────────────────────────────────────────────────────
+﻿# ─────────────────────────────────────────────────────────────────────────────
 #  Publie les extensions du launcher et met à jour le catalogue.
 #
 #  Ce dossier « Extensions » est le dépôt GitHub « Launcher_Serveur_Extensions ».
@@ -136,7 +136,8 @@ if (-not (git config user.email)) {
 
 # La release d'abord (les fichiers .lsx), le catalogue ensuite : il ne pointe jamais vers un fichier absent
 Write-Host "Création de la release $Tag…" -ForegroundColor Cyan
-gh release create $Tag (Get-ChildItem $dist -Filter *.lsx | ForEach-Object { $_.FullName }) --repo "$Compte/$Depot" --title "Extensions $Tag" --notes "Extensions du launcher (voir catalogue.json)."
+# Chemins courts (dist/…) : gh coupe un chemin au premier « # », et le dossier parent peut en contenir (C#)
+gh release create $Tag (Get-ChildItem $dist -Filter *.lsx | ForEach-Object { "dist/" + $_.Name }) --repo "$Compte/$Depot" --title "Extensions $Tag" --notes "Extensions du launcher (voir catalogue.json)."
 if ($LASTEXITCODE -ne 0) { throw "La création de la release a échoué." }
 
 git add -A

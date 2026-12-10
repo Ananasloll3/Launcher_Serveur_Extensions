@@ -1,0 +1,90 @@
+{
+    "format":  1,
+    "extensions":  [
+                       {
+                           "id":  "bedrock-bridge",
+                           "name":  "Pont Bedrock ↔ Java",
+                           "description":  "Les joueurs Bedrock (téléphone, console, Windows) rejoignent tes serveurs Minecraft Java. Installe et tient à jour Geyser, Floodgate et ViaVersion.",
+                           "author":  "Launcher_Serveur",
+                           "version":  "1.0.0",
+                           "api":  1,
+                           "type":  "code",
+                           "icon":  "📱",
+                           "repo":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions",
+                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.10-2030/bedrock-bridge.lsx",
+                           "sha256":  "c6a38b8138fc035b67e3e33f28406b8aa85792c9528069b3b7de5bdf44398da0",
+                           "official":  true,
+                           "games":  [
+                                         "Minecraft Java"
+                                     ]
+                       },
+                       {
+                           "id":  "crash-analyzer",
+                           "name":  "Analyse des crashs",
+                           "description":  "Quand un serveur plante, explique pourquoi en français et dit quoi faire : mauvaise version de Java, mod manquant ou fait pour le client, mémoire, port déjà pris, monde abîmé…",
+                           "author":  "Launcher_Serveur",
+                           "version":  "1.0.0",
+                           "api":  1,
+                           "type":  "code",
+                           "icon":  "🩺",
+                           "repo":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions",
+                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.10-2030/crash-analyzer.lsx",
+                           "sha256":  "4331f97435196b0ddb8369ad67d5734e0432bb1cfe9ad687eca0c0dea50ee0ab",
+                           "official":  true,
+                           "games":  [
+                                         "Tous les jeux"
+                                     ]
+                       },
+                       {
+                           "id":  "theme-clair",
+                           "name":  "Thème clair",
+                           "description":  "Interface claire, agréable en plein jour.",
+                           "author":  "Launcher_Serveur",
+                           "version":  "1.0.0",
+                           "api":  1,
+                           "type":  "theme",
+                           "icon":  "☀",
+                           "repo":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions",
+                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.10-2030/theme-clair.lsx",
+                           "sha256":  "5d30958536baf6c88abcbd786911327719796148a40e3bc8d14b05c04d91a025",
+                           "official":  true,
+                           "games":  [
+
+                                     ]
+                       },
+                       {
+                           "id":  "theme-ocean",
+                           "name":  "Thème Océan",
+                           "description":  "Sombre, avec des bleus profonds et des touches turquoise.",
+                           "author":  "Launcher_Serveur",
+                           "version":  "1.0.0",
+                           "api":  1,
+                           "type":  "theme",
+                           "icon":  "🌊",
+                           "repo":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions",
+                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.10-2030/theme-ocean.lsx",
+                           "sha256":  "78a2a389fdadf36335e1de21c3bf6815879dcdcc9bf5c750a2d50fcd2318fdfb",
+                           "official":  true,
+                           "games":  [
+
+                                     ]
+                       },
+                       {
+                           "id":  "world-map",
+                           "name":  "Carte du monde",
+                           "description":  "Une carte de ton monde Minecraft dans le navigateur, pour toi et tes joueurs : squaremap (2D, légère) ou BlueMap (3D). Installation et réglages en un clic.",
+                           "author":  "Launcher_Serveur",
+                           "version":  "1.0.0",
+                           "api":  1,
+                           "type":  "code",
+                           "icon":  "🗺",
+                           "repo":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions",
+                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.10-2030/world-map.lsx",
+                           "sha256":  "13bf794405002cb70f9818c80d123cfaa1b3840b9bd11a4631f0897184554291",
+                           "official":  true,
+                           "games":  [
+                                         "Minecraft Java"
+                                     ]
+                       }
+                   ]
+}
