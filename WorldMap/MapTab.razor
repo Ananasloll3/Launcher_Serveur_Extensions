@@ -116,9 +116,14 @@
     private async Task Disable()
     {
         if (!await Ui.ConfirmAsync("Désactiver la carte", "La carte ne sera plus visible. Le plugin/mod est gardé (désactivé) avec ce qu'il a déjà dessiné.", "Désactiver")) return;
-        MapManager.Disable(Server);
-        Load();
-        Ui.Success(Server.IsRunning ? "Carte désactivée : redémarre le serveur pour l'appliquer." : "Carte désactivée.");
+        try
+        {
+            MapManager.Disable(Server);
+            justChanged = false;
+            Load();
+            Ui.Success(Server.IsRunning ? "Carte désactivée : elle disparaîtra au prochain redémarrage du serveur." : "Carte désactivée.");
+        }
+        catch (Exception ex) { Ui.Error(ex.Message); }
     }
 
     private void SavePort()

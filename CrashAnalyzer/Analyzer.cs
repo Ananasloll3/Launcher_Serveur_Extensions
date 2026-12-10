@@ -33,6 +33,7 @@ namespace Lsx.CrashAnalyzer
             Add(JavaVersion(all));
             Add(OutOfMemory(all));
             Add(PortInUse(all));
+            Add(WorldLocked(all));
             Add(Eula(all));
             Add(FabricDependencies(all));
             Add(ForgeDependencies(all));
@@ -138,6 +139,27 @@ namespace Lsx.CrashAnalyzer
                 {
                     "Arrête l'autre serveur qui utilise ce port, ou change le port de celui-ci (onglet Paramètres).",
                     "Si un ancien serveur est resté bloqué, redémarre la machine.",
+                },
+                Evidence = Short(line),
+            };
+        }
+
+        private static Diagnosis WorldLocked(List<string> lines)
+        {
+            Match m;
+            string line = Find(lines, new Regex(@"DirectoryLock|session\.lock|already locked|LockException|verrouill[ée] une partie|locked a portion of the file", RegexOptions.IgnoreCase), out m);
+            if (line == null) return null;
+            return new Diagnosis
+            {
+                Priority = 3,
+                Title = "Le monde est déjà ouvert par un autre programme",
+                Explanation = "Un autre programme tient le monde ouvert : le plus souvent, un ancien lancement de ce même serveur resté en arrière-plan "
+                    + "(le launcher a été fermé sans l'arrêter). Deux serveurs ne peuvent pas utiliser le même monde en même temps.",
+                Fix =
+                {
+                    "Ouvre le Gestionnaire des tâches (Ctrl+Maj+Échap), onglet Détails : termine le java.exe qui reste, puis redémarre le serveur.",
+                    "Sinon, redémarre simplement le PC.",
+                    "Si tu as copié ce serveur, vérifie que la copie n'est pas lancée en même temps sur le même dossier.",
                 },
                 Evidence = Short(line),
             };
@@ -375,9 +397,9 @@ namespace Lsx.CrashAnalyzer
             string line = Find(lines, new Regex(@"error while loading shared libraries: (\S+?):|cannot open shared object file|(lib[\w.+-]+\.so[\d.]*).*not found", RegexOptions.IgnoreCase), out m);
             if (line == null) return null;
             string lib = m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value;
-            string hint = lib.StartsWith("libstdc++") || lib.StartsWith("libgcc") ? "sudo apt install lib32gcc-s1 lib32stdc++6"
-                        : lib.StartsWith("libatomic") ? "sudo apt install libatomic1"
-                        : lib.StartsWith("libssl") ? "sudo apt install libssl3"
+            string hint = lib.StartsWith("libstdc++", StringComparison.Ordinal) || lib.StartsWith("libgcc", StringComparison.Ordinal) ? "sudo apt install lib32gcc-s1 lib32stdc++6"
+                        : lib.StartsWith("libatomic", StringComparison.Ordinal) ? "sudo apt install libatomic1"
+                        : lib.StartsWith("libssl", StringComparison.Ordinal) ? "sudo apt install libssl3"
                         : "sudo apt install <paquet qui contient " + lib + ">";
             return new Diagnosis
             {
@@ -466,7 +488,7 @@ namespace Lsx.CrashAnalyzer
                         Evidence = ex.Success ? Short(ex.Groups[1].Value.Trim()) : null,
                     };
             }
-            string caused = lines.LastOrDefault(l => l.TrimStart().StartsWith("Caused by:"));
+            string caused = lines.LastOrDefault(l => l.TrimStart().StartsWith("Caused by:", StringComparison.Ordinal));
             string exLine = caused ?? lines.LastOrDefault(l => Regex.IsMatch(l, @"Exception in thread|[\w.]+(?:Exception|Error): "));
             if (exLine == null) return null;
             return new Diagnosis

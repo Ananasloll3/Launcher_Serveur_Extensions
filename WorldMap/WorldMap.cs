@@ -9,7 +9,9 @@ namespace Lsx.WorldMap
         public void Start(IExtensionHost host)
         {
             Host = host;
-            host.BeforeStart += s => { MapManager.Apply(s); return Task.CompletedTask; };
+            host.BeforeStart += s => { MapManager.ApplyPending(s); MapManager.Apply(s); return Task.CompletedTask; };
+            // Sous Windows, le serveur verrouille le plugin : on finit de le désactiver une fois le serveur arrêté
+            host.Stopped += (s, info) => MapManager.ApplyPending(s);
             host.Ui.Add(UiSlot.ServerTab, typeof(MapTab), "Carte", s => s.IsMinecraftJava);
             host.Commands.Add("map", "map <serveur> [on [3d] | off | port <n>]", "Carte du monde dans le navigateur", c => MapCommand.RunAsync(host, c));
         }
@@ -24,6 +26,8 @@ namespace Lsx.WorldMap
         public int Port { get; set; }
         /// <summary>BlueMap : l'utilisateur accepte que BlueMap télécharge les textures du jeu chez Mojang.</summary>
         public bool AcceptDownload { get; set; }
+        /// <summary>Fichiers à désactiver dès que le serveur ne les utilise plus (verrouillés sous Windows).</summary>
+        public List<string> PendingOff { get; set; } = new List<string>();
     }
 
     public class MapStatus
@@ -91,8 +95,10 @@ namespace Lsx.WorldMap
             // Une seule carte à la fois : l'autre est désactivée
             string other = kind == "bluemap" ? "squaremap" : "bluemap";
             string otherJar = FindJar(folder, other);
-            if (otherJar != null) s.Addons.SetEnabled(otherJar, false);
+            if (otherJar != null) TurnOff(s, m, otherJar);
 
+            string own = FindJar(folder, kind);
+            if (own != null) m.PendingOff.Remove(own);
             string off = FindDisabledJar(folder, kind);
             if (off != null && FindJar(folder, kind) == null) s.Addons.SetEnabled(off, true);
             if (FindJar(folder, kind) == null) await s.Addons.InstallFromModrinthAsync(kind, log);
@@ -107,12 +113,46 @@ namespace Lsx.WorldMap
             log("Carte prête sur le port " + m.Port + ". Redémarre le serveur pour l'activer.");
         }
 
-        public static void Disable(IServerContext s)
+        /// <summary>Désactive la carte. Renvoie true si le fichier est verrouillé et sera désactivé à l'arrêt du serveur.</summary>
+        public static bool Disable(IServerContext s)
+        {
+            var m = Settings(s);
+            string jar = FindJar(s.Addons.FolderPath, m.Kind ?? "squaremap");
+            bool later = jar != null && !TurnOff(s, m, jar);
+            m.Enabled = false;
+            s.SetData(m);
+            return later;
+        }
+
+        /// <summary>Désactive un fichier ; s'il est verrouillé par le serveur en marche, le note pour plus tard.</summary>
+        private static bool TurnOff(IServerContext s, MapSettings m, string jar)
+        {
+            try
+            {
+                s.Addons.SetEnabled(jar, false);
+                m.PendingOff.Remove(jar);
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                if (!m.PendingOff.Contains(jar)) m.PendingOff.Add(jar);
+                return false;
+            }
+        }
+
+        /// <summary>Termine les désactivations en attente (appelé à l'arrêt et avant chaque démarrage).</summary>
+        public static void ApplyPending(IServerContext s)
         {
             var m = s.GetData<MapSettings>();
-            string jar = FindJar(s.Addons.FolderPath, m?.Kind ?? "squaremap");
-            if (jar != null) s.Addons.SetEnabled(jar, false);
-            if (m != null) { m.Enabled = false; s.SetData(m); }
+            if (m == null || m.PendingOff == null || m.PendingOff.Count == 0) return;
+            string folder = s.Addons.FolderPath;
+            foreach (string jar in m.PendingOff.ToList())
+            {
+                if (folder == null || !File.Exists(Path.Combine(folder, jar))) { m.PendingOff.Remove(jar); continue; }
+                try { s.Addons.SetEnabled(jar, false); m.PendingOff.Remove(jar); }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException) { }
+            }
+            s.SetData(m);
         }
 
         public static void SetPort(IServerContext s, int port)
@@ -189,10 +229,10 @@ namespace Lsx.WorldMap
                 for (int i = start; i < end; i++)
                 {
                     string l = lines[i];
-                    if (l.Trim().Length == 0 || l.TrimStart().StartsWith("#")) continue;
+                    if (l.Trim().Length == 0 || l.TrimStart().StartsWith("#", StringComparison.Ordinal)) continue;
                     int ind = l.Length - l.TrimStart().Length;
                     if (ind < indent) break;
-                    if (ind == indent && (l.StartsWith(prefix + " ") || l.TrimEnd() == prefix)) { found = i; break; }
+                    if (ind == indent && (l.StartsWith(prefix + " ", StringComparison.Ordinal) || l.TrimEnd() == prefix)) { found = i; break; }
                 }
                 bool last = k == keys.Length - 1;
                 if (found < 0)
@@ -207,7 +247,7 @@ namespace Lsx.WorldMap
                         string l = lines[i];
                         if (l.Trim().Length == 0) continue;
                         int ind = l.Length - l.TrimStart().Length;
-                        if (ind < indent && !l.TrimStart().StartsWith("#")) break;
+                        if (ind < indent && !l.TrimStart().StartsWith("#", StringComparison.Ordinal)) break;
                         insertAt = i + 1;
                     }
                     lines.InsertRange(insertAt, toAdd);
@@ -223,13 +263,13 @@ namespace Lsx.WorldMap
                 // Section suivante : ses lignes plus indentées (2 ou 4 espaces selon le fichier)
                 start = found + 1;
                 int next = start;
-                while (next < lines.Count && (lines[next].Trim().Length == 0 || lines[next].Length - lines[next].TrimStart().Length > indent || lines[next].TrimStart().StartsWith("#"))) next++;
+                while (next < lines.Count && (lines[next].Trim().Length == 0 || lines[next].Length - lines[next].TrimStart().Length > indent || lines[next].TrimStart().StartsWith("#", StringComparison.Ordinal))) next++;
                 end = next;
                 int child = -1;
                 for (int i = start; i < end; i++)
                 {
                     string l = lines[i];
-                    if (l.Trim().Length == 0 || l.TrimStart().StartsWith("#")) continue;
+                    if (l.Trim().Length == 0 || l.TrimStart().StartsWith("#", StringComparison.Ordinal)) continue;
                     child = l.Length - l.TrimStart().Length;
                     break;
                 }
@@ -292,7 +332,7 @@ namespace Lsx.WorldMap
                     return 0;
                 case "off":
                     MapManager.Disable(s);
-                    c.Ok("Carte désactivée." + (s.IsRunning ? " Redémarre le serveur pour l'appliquer." : ""));
+                    c.Ok("Carte désactivée." + (s.IsRunning ? " Elle disparaîtra au prochain redémarrage du serveur." : ""));
                     return 0;
                 case "port":
                     int port;
