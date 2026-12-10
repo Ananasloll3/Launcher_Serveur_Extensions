@@ -1,0 +1,11 @@
+{
+  "id": "theme-ocean",
+  "name": "Thème Océan",
+  "description": "Sombre, avec des bleus profonds et des touches turquoise.",
+  "version": "1.0.0",
+  "author": "Launcher_Serveur",
+  "api": 1,
+  "type": "theme",
+  "entry": "theme.css",
+  "icon": "🌊"
+}

@@ -1,0 +1,16 @@
+@* Un diagnostic : titre, explication, quoi faire, ligne en cause *@
+<div class="stack" style="gap:4px">
+    <b>@D.Title</b>
+    <span>@D.Explanation</span>
+    @if (D.Fix.Count > 0)
+    {
+        <ul class="tunnel-list" style="margin:2px 0">
+            @foreach (var f in D.Fix) { <li>@f</li> }
+        </ul>
+    }
+    @if (D.Evidence != null) { <code class="small" style="white-space:pre-wrap;word-break:break-all;opacity:.8">@D.Evidence</code> }
+</div>
+
+@code {
+    [Parameter] public Diagnosis D { get; set; }
+}

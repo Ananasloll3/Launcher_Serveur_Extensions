@@ -1,0 +1,46 @@
+@* Bandeau en haut de la page d'un serveur qui vient de planter *@
+@implements IDisposable
+
+@if (record != null && !record.Seen && record.Diagnoses.Count > 0)
+{
+    var d = record.Diagnoses[0];
+    <div class="card stack" style="border:1px solid var(--red); gap:8px">
+        <div class="inline">
+            <b class="grow" style="color:var(--red)">💥 « @ServerName » a planté (@record.Time.ToString("HH:mm"))</b>
+            <button class="btn ghost small" @onclick="Dismiss">J'ai compris</button>
+        </div>
+        <DiagnosisView D="d" />
+        @if (record.Diagnoses.Count > 1)
+        {
+            <span class="dim small">Autres pistes : @string.Join(" · ", record.Diagnoses.Skip(1).Take(3).Select(x => x.Title)) — voir l'onglet « Diagnostic ».</span>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string ServerName { get; set; }
+    private CrashRecord record;
+
+    private IServerContext Server => CrashExtension.Host?.GetServer(ServerName);
+
+    protected override void OnInitialized() { CrashExtension.Updated += OnUpdated; }
+    public void Dispose() { CrashExtension.Updated -= OnUpdated; }
+
+    protected override void OnParametersSet() { Load(); }
+
+    private void Load()
+    {
+        var s = Server;
+        record = s?.GetData<CrashHistory>()?.Records.FirstOrDefault();
+        // Le serveur a redémarré depuis : plus la peine d'afficher le bandeau
+        if (record != null && s.IsRunning && DateTime.Now - record.Time > TimeSpan.FromMinutes(10)) record = null;
+    }
+
+    private void OnUpdated(string name)
+    {
+        if (name != ServerName) return;
+        InvokeAsync(() => { Load(); StateHasChanged(); });
+    }
+
+    private void Dismiss() { CrashExtension.MarkSeen(Server); }
+}

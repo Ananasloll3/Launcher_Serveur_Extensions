@@ -1,0 +1,12 @@
+{
+  "id": "bedrock-bridge",
+  "name": "Pont Bedrock ↔ Java",
+  "description": "Les joueurs Bedrock (téléphone, console, Windows) rejoignent tes serveurs Minecraft Java. Installe et tient à jour Geyser, Floodgate et ViaVersion.",
+  "version": "1.0.0",
+  "author": "Launcher_Serveur",
+  "api": 1,
+  "type": "code",
+  "entry": "Lsx.Bedrock.dll",
+  "icon": "📱",
+  "games": [ "Minecraft Java" ]
+}

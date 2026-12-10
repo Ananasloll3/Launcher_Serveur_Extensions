@@ -1,0 +1,11 @@
+{
+  "id": "theme-clair",
+  "name": "Thème clair",
+  "description": "Interface claire, agréable en plein jour.",
+  "version": "1.0.0",
+  "author": "Launcher_Serveur",
+  "api": 1,
+  "type": "theme",
+  "entry": "theme.css",
+  "icon": "☀"
+}

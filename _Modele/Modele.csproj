@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <!-- Change ces deux noms (et l'id dans extension.json) pour ta propre extension -->
+  <PropertyGroup>
+    <AssemblyName>Lsx.Modele</AssemblyName>
+    <RootNamespace>Lsx.Modele</RootNamespace>
+  </PropertyGroup>
+</Project>

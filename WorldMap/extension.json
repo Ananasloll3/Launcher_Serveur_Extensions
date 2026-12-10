@@ -1,0 +1,12 @@
+{
+  "id": "world-map",
+  "name": "Carte du monde",
+  "description": "Une carte de ton monde Minecraft dans le navigateur, pour toi et tes joueurs : squaremap (2D, légère) ou BlueMap (3D). Installation et réglages en un clic.",
+  "version": "1.0.0",
+  "author": "Launcher_Serveur",
+  "api": 1,
+  "type": "code",
+  "entry": "Lsx.WorldMap.dll",
+  "icon": "🗺",
+  "games": [ "Minecraft Java" ]
+}

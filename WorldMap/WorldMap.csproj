@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <AssemblyName>Lsx.WorldMap</AssemblyName>
+    <RootNamespace>Lsx.WorldMap</RootNamespace>
+  </PropertyGroup>
+</Project>

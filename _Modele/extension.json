@@ -1,0 +1,12 @@
+{
+  "id": "mon-extension",
+  "name": "Mon extension",
+  "description": "Une phrase qui dit à quoi elle sert.",
+  "version": "1.0.0",
+  "author": "Ton pseudo",
+  "api": 1,
+  "type": "code",
+  "entry": "Lsx.Modele.dll",
+  "icon": "✨",
+  "games": [ "Tous les jeux" ]
+}

@@ -1,0 +1,160 @@
+@* Pont Bedrock ↔ Java : carte dans la fenêtre « 🔗 Adresse » d'un serveur Minecraft Java *@
+@inject IExtensionUi Ui
+
+@if (Server != null && status != null && (status.Supported || status.Reason != null))
+{
+    @if (!status.Supported)
+    {
+        <div class="tunnel-card">
+            <b>📱 Joueurs Bedrock (téléphone, console, Windows)</b>
+            <span class="dim small">@status.Reason</span>
+        </div>
+    }
+    else if (status.Enabled && status.GeyserFile != null)
+    {
+        <div class="tunnel-card on">
+            <div class="tunnel-head">
+                <b>📱 Joueurs Bedrock : activé</b>
+                <span class="dim small">Geyser + Floodgate · port @status.Port (UDP et TCP)</span>
+            </div>
+            @if (Server.IsRunning && !appliedOnRunning)
+            {
+                <div class="notice">Le changement s'applique au prochain démarrage du serveur.
+                    <button class="btn ghost small" @onclick="Restart">Redémarrer maintenant</button></div>
+            }
+            <span class="dim small">À donner aux joueurs Bedrock : <b>Jouer → Serveurs → Ajouter un serveur</b>, puis l'adresse et le port :</span>
+            @foreach (var a in addresses)
+            {
+                var value = a.Value;
+                <div class="row selectable" @onclick="() => Copy(value)">
+                    <div class="main-col"><b>@a.Key</b><span class="mono">@value · port @status.Port</span></div>
+                    <span class="dim small">Copier</span>
+                </div>
+            }
+            <span class="help">Depuis internet : redirige le port <b>@status.Port</b> en <b>UDP et TCP</b> sur ta box (en plus du port Java).
+                Le tunnel playit ne transporte que les joueurs Java.
+                Les joueurs Bedrock apparaissent avec un point devant leur pseudo (ex : .Steve). Sur console (PlayStation, Xbox, Switch),
+                ajouter un serveur à la main n'est pas possible sans astuce (comme BedrockConnect).</span>
+            <label class="check"><input type="checkbox" checked="@status.AutoUpdate" @onchange="ToggleAutoUpdate" /> Mettre Geyser à jour avant chaque démarrage (recommandé : les joueurs Bedrock ont toujours la dernière version)</label>
+            <div class="inline">
+                <span class="dim small">Port Bedrock</span>
+                <input class="input" type="number" min="1024" max="65535" style="width:110px" @bind="newPort" />
+                @if (newPort != status.Port) { <button class="btn ghost small" @onclick="SavePort">Enregistrer</button> }
+            </div>
+            <div class="btn-row">
+                <button class="btn ghost small" disabled="@busy" @onclick="Disable">Désactiver le pont</button>
+            </div>
+        </div>
+    }
+    else if (!asking)
+    {
+        <div class="tunnel-card">
+            <b>📱 Des amis jouent sur Bedrock (téléphone, console, Windows) ?</b>
+            <span class="dim small">Avec <b>Geyser</b> et <b>Floodgate</b>, ils rejoignent ce serveur Java, sans compte Java. Gratuit, tout s'installe en un clic.</span>
+            <div><button class="btn primary small" @onclick="() => asking = true">Ouvrir le serveur aux joueurs Bedrock…</button></div>
+        </div>
+    }
+    else
+    {
+        <div class="tunnel-card">
+            <b>Ouvrir « @ServerName » aux joueurs Bedrock ?</b>
+            <ul class="tunnel-list">
+                <li>Le launcher installe Geyser et Floodgate dans les @status.Kind du serveur (et ViaVersion si la version de Minecraft le demande).</li>
+                <li>Les joueurs Bedrock se connectent sur le port @proposedPort (UDP et TCP).</li>
+                <li>Il faut redémarrer le serveur ensuite.</li>
+            </ul>
+            @if (log.Count > 0) { <div class="journal">@string.Join("\n", log)</div> }
+            <div class="btn-row">
+                <button class="btn green small" disabled="@busy" @onclick="Enable">@(busy ? "Installation…" : "Oui, installer")</button>
+                <button class="btn ghost small" disabled="@busy" @onclick="() => { asking = false; log.Clear(); }">Annuler</button>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public string ServerName { get; set; }
+
+    private IExtensionHost Host => BedrockExtension.Host;
+    private IServerContext Server => Host?.GetServer(ServerName);
+
+    private BedrockStatus status;
+    private bool asking, busy, appliedOnRunning = true;
+    private int newPort, proposedPort;
+    private readonly List<string> log = new List<string>();
+    private IReadOnlyList<KeyValuePair<string, string>> addresses = new List<KeyValuePair<string, string>>();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        Load();
+        if (status != null && status.Enabled) addresses = await Host.GetAddressesAsync();
+    }
+
+    private void Load()
+    {
+        var s = Server;
+        if (s == null) { status = null; return; }
+        status = BedrockBridge.GetStatus(s);
+        newPort = status.Port;
+        if (status.Supported && !status.Enabled) proposedPort = BedrockBridge.FreePort(Host, s);
+    }
+
+    private async Task Enable()
+    {
+        busy = true;
+        log.Clear();
+        try
+        {
+            await BedrockBridge.EnableAsync(Host, Server, line => { log.Add(line); InvokeAsync(StateHasChanged); });
+            asking = false;
+            appliedOnRunning = !Server.IsRunning;
+            Load();
+            addresses = await Host.GetAddressesAsync();
+            Ui.Success("Pont Bedrock installé.");
+        }
+        catch (Exception ex) { log.Add("✗ " + ex.Message); }
+        finally { busy = false; }
+    }
+
+    private async Task Disable()
+    {
+        if (!await Ui.ConfirmAsync("Désactiver le pont Bedrock",
+                "Les joueurs Bedrock ne pourront plus rejoindre « " + ServerName + " ». Geyser et Floodgate sont gardés (désactivés) : tu pourras le rouvrir en un clic.",
+                "Désactiver")) return;
+        BedrockBridge.Disable(Server);
+        appliedOnRunning = !Server.IsRunning;
+        Load();
+        Ui.Success(Server.IsRunning ? "Pont désactivé : redémarre le serveur pour l'appliquer." : "Pont désactivé.");
+    }
+
+    private void ToggleAutoUpdate(ChangeEventArgs e)
+    {
+        BedrockBridge.SetAutoUpdate(Server, e.Value is bool b && b);
+        Load();
+    }
+
+    private void SavePort()
+    {
+        try
+        {
+            BedrockBridge.SetPort(Server, newPort);
+            appliedOnRunning = !Server.IsRunning;
+            Load();
+            Ui.Success("Port Bedrock : " + status.Port + ".");
+        }
+        catch (Exception ex) { Ui.Error(ex.Message); }
+    }
+
+    private async Task Restart()
+    {
+        await Server.RestartAsync();
+        appliedOnRunning = true;
+        Ui.Success("Redémarrage de « " + ServerName + " »…");
+    }
+
+    private void Copy(string value)
+    {
+        string text = value + ":" + status.Port;
+        if (Ui.Copy(text)) Ui.Success("Copié : " + text);
+    }
+}

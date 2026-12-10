@@ -1,0 +1,14 @@
+/* Thème Océan */
+:root {
+    --bg: #0b1320;
+    --bg-2: #0f1a2b;
+    --panel: #132238;
+    --panel-2: #182b45;
+    --input: #1b3050;
+    --border: #24406a;
+    --text: #e4eefc;
+    --text-dim: #8fa6c6;
+    --accent: #0ea5e9;
+    --accent-2: #38bdf8;
+    --cyan: #2dd4bf;
+}

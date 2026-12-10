@@ -1,0 +1,29 @@
+<Project>
+  <!--
+    Réglages communs à toutes les extensions du launcher.
+    Chaque extension = un dossier avec son .csproj et son extension.json.
+    « dotnet build -c Release » fabrique bin/<id>.lsx, prêt à publier.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <!-- Chargée par le launcher : seules ses propres dépendances sont copiées -->
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <ScopedCssEnabled>false</ScopedCssEnabled>
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- Le SDK est fourni par le launcher : il n'est pas copié dans l'extension -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\Launcher_Serveur.Sdk\Launcher_Serveur.Sdk.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+    <None Include="extension.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

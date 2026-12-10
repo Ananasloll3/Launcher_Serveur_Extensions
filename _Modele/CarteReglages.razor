@@ -1,0 +1,12 @@
+@* Carte ajoutée dans les Paramètres du launcher *@
+@inject IExtensionUi Ui
+
+<div class="card stack">
+    <h3>✨ Mon extension</h3>
+    <span class="help">Les composants peuvent utiliser les styles du launcher : card, btn, notice, help, dim…</span>
+    <div class="btn-row"><button class="btn primary" @onclick="Bonjour">Dire bonjour</button></div>
+</div>
+
+@code {
+    private void Bonjour() { Ui.Success("Bonjour ! " + MonExtension.Host.Servers.Count + " serveur(s)."); }
+}

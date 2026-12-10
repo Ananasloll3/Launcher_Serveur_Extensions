@@ -1,0 +1,20 @@
+<Project>
+  <!-- Après la compilation : extension.json + les .dll de l'extension (sans le SDK) → bin/<id>.lsx -->
+  <Target Name="PackLsx" AfterTargets="Build" Condition="Exists('extension.json')">
+    <PropertyGroup>
+      <_LsxJson>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/extension.json'))</_LsxJson>
+      <_LsxId>$([System.Text.RegularExpressions.Regex]::Match($(_LsxJson), '"id"\s*:\s*"([^"]+)"').Groups[1].Value)</_LsxId>
+      <_LsxStage>$(IntermediateOutputPath)lsx/</_LsxStage>
+      <_LsxFile>$(MSBuildProjectDirectory)/bin/$(_LsxId).lsx</_LsxFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <_LsxFiles Include="$(OutDir)*.dll" Exclude="$(OutDir)Launcher_Serveur.Sdk.dll" />
+      <_LsxFiles Include="$(OutDir)extension.json" />
+      <_LsxFiles Include="$(MSBuildProjectDirectory)/*.css" />
+    </ItemGroup>
+    <RemoveDir Directories="$(_LsxStage)" />
+    <Copy SourceFiles="@(_LsxFiles)" DestinationFolder="$(_LsxStage)" />
+    <ZipDirectory SourceDirectory="$(_LsxStage)" DestinationFile="$(_LsxFile)" Overwrite="true" />
+    <Message Importance="high" Text="Extension prête : $(_LsxFile)" />
+  </Target>
+</Project>

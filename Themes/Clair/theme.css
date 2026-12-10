@@ -1,0 +1,23 @@
+/* Thème clair */
+:root {
+    --bg: #f4f5f8;
+    --bg-2: #ffffff;
+    --panel: #ffffff;
+    --panel-2: #f0f1f6;
+    --input: #ffffff;
+    --border: #d9dbe4;
+    --text: #1d1f27;
+    --text-dim: #646a7d;
+    --accent: #4f46e5;
+    --accent-2: #4338ca;
+    --green: #15803d;
+    --red: #dc2626;
+    --orange: #c2410c;
+    --yellow: #a16207;
+    --cyan: #0369a1;
+}
+.card, .tunnel-card, .ext-row { box-shadow: 0 1px 3px rgba(20, 24, 40, .06); }
+.console, .journal { background: #1c1d24; color: #e8e8ee; }
+.modal-backdrop, .palette-backdrop { background: rgba(20, 24, 40, .35); }
+.notice { background: #e0f2fe; border-color: #7dd3fc; color: #0c4a6e; }
+.notice.warn { background: #fef3c7; border-color: #fcd34d; color: #78350f; }
