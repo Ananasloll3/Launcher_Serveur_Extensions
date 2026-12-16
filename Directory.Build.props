@@ -9,16 +9,13 @@
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
-    <!-- Chargée par le launcher : seules ses propres dépendances sont copiées -->
+    <!-- Chargée par le launcher (dans son propre processus) : seules ses propres dépendances sont copiées -->
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <ScopedCssEnabled>false</ScopedCssEnabled>
-    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
-    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <!-- Le SDK est fourni par le launcher : il n'est pas copié dans l'extension -->
     <ProjectReference Include="$(MSBuildThisFileDirectory)..\Launcher_Serveur.Sdk\Launcher_Serveur.Sdk.csproj">
       <Private>false</Private>

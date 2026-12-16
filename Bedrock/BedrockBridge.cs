@@ -13,7 +13,7 @@ namespace Lsx.Bedrock
         {
             Host = host;
             host.BeforeStart += server => BedrockBridge.ApplyAsync(host, server);
-            host.Ui.Add(UiSlot.ServerAddress, typeof(BedrockPanel), when: s => s.IsMinecraftJava);
+            host.Ui.AddView(UiSlot.ServerAddress, null, ctx => BedrockView.RenderAsync(host, ctx), ViewFilter.MinecraftJava);
             host.Commands.Add("bedrock", "bedrock <serveur> [on|off|port <n>]",
                 "Joueurs Bedrock (téléphone, console) sur un serveur Java", ctx => BedrockCommand.RunAsync(host, ctx));
         }

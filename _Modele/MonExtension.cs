@@ -3,19 +3,14 @@ using Launcher_Serveur.Sdk;
 namespace Lsx.Modele
 {
     /// <summary>
-    /// Point d'entrée : le launcher crée cette classe et appelle Start une fois.
+    /// Point d'entrée : le launcher lance l'extension dans son propre processus, crée cette classe et appelle Start une fois.
     /// Tout se branche ici : événements des serveurs, interface, commandes du terminal.
     /// </summary>
     public class MonExtension : IExtension
     {
-        /// <summary>Gardé ici pour que les composants Razor puissent retrouver les serveurs.</summary>
-        public static IExtensionHost Host { get; private set; }
-
         public void Start(IExtensionHost host)
         {
-            Host = host;
-
-            // 1. Réagir aux serveurs
+            // 1. Réagir aux serveurs (BeforeStart demande la permission « launch » dans extension.json)
             host.BeforeStart += server =>
             {
                 server.Info("Bonjour depuis « Mon extension » !");
@@ -26,9 +21,41 @@ namespace Lsx.Modele
                 if (info.Crashed) host.Log(server.Name + " a planté (code " + info.ExitCode + ")");
             };
 
-            // 2. Ajouter de l'interface : une carte dans les Paramètres, un onglet sur les serveurs Minecraft
-            host.Ui.Add(UiSlot.Settings, typeof(CarteReglages));
-            host.Ui.Add(UiSlot.ServerTab, typeof(OngletServeur), "Mon onglet", s => s.IsMinecraftJava);
+            // 2. Ajouter de l'interface. L'extension décrit, le launcher dessine (avec son style, dans la fenêtre et sur le web).
+            //    La vue est recalculée à chaque affichage et après chaque bouton.
+            host.Ui.AddView(UiSlot.Settings, null, ctx =>
+            {
+                var v = new View();
+                v.Card("✨ Mon extension", c =>
+                {
+                    c.Text("Une carte dans les Paramètres du launcher.", TextStyle.Help);
+                    c.Row(r => r.Button("Dire bonjour", a =>
+                    {
+                        a.Success("Bonjour ! " + host.Servers.Count + " serveur(s).");
+                        a.Refresh = false;
+                        return Task.CompletedTask;
+                    }, ButtonStyle.Primary));
+                });
+                return v;
+            });
+
+            host.Ui.AddView(UiSlot.ServerTab, "Mon onglet", ctx =>
+            {
+                var s = ctx.Server;
+                var v = new View();
+                v.Card("Mon onglet", c =>
+                {
+                    c.CopyRow("Dossier", s.Folder);
+                    c.Text("Port : " + (s.Port?.ToString() ?? "inconnu") + " · " + (s.IsRunning ? "en marche" : "arrêté"));
+                    // Envoyer une commande demande la permission « console »
+                    c.Row(r => r.Button("Envoyer « say Bonjour »", async a =>
+                    {
+                        await a.Server.SendCommandAsync("say Bonjour");
+                        a.Success("Envoyé.");
+                    }, disabled: !s.IsRunning));
+                });
+                return v;
+            }, ViewFilter.MinecraftJava);
 
             // 3. Ajouter une commande au terminal : « lsrv hello »
             host.Commands.Add("hello", "hello [serveur]", "Dit bonjour", ctx =>

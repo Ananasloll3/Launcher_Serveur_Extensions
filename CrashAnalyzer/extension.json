@@ -2,11 +2,12 @@
   "id": "crash-analyzer",
   "name": "Analyse des crashs",
   "description": "Quand un serveur plante, explique pourquoi en français et dit quoi faire : mauvaise version de Java, mod manquant ou fait pour le client, mémoire, port déjà pris, monde abîmé…",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "author": "Launcher_Serveur",
-  "api": 1,
+  "api": 2,
   "type": "code",
   "entry": "Lsx.CrashAnalyzer.dll",
   "icon": "🩺",
-  "games": [ "Tous les jeux" ]
+  "games": [ "Tous les jeux" ],
+  "permissions": [ "console" ]
 }

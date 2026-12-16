@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AssemblyName>Lsx.CrashAnalyzer</AssemblyName>
     <RootNamespace>Lsx.CrashAnalyzer</RootNamespace>

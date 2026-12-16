@@ -21,16 +21,93 @@ namespace Lsx.CrashAnalyzer
     public class CrashExtension : IExtension
     {
         public static IExtensionHost Host { get; private set; }
-        /// <summary>Prévient l'interface qu'un nouveau diagnostic est prêt.</summary>
-        public static event Action<string> Updated;
+        /// <summary>Dernière analyse demandée avec le bouton, par serveur.</summary>
+        private static readonly Dictionary<string, CrashRecord> manual = new Dictionary<string, CrashRecord>(StringComparer.OrdinalIgnoreCase);
 
         public void Start(IExtensionHost host)
         {
             Host = host;
             host.Stopped += OnStopped;
-            host.Ui.Add(UiSlot.ServerTop, typeof(CrashBanner));
-            host.Ui.Add(UiSlot.ServerTab, typeof(DiagnosticTab), "Diagnostic");
+            host.Ui.AddView(UiSlot.ServerTop, null, Banner);
+            host.Ui.AddView(UiSlot.ServerTab, "Diagnostic", Tab);
             host.Commands.Add("why", "why <serveur>", "Pourquoi le serveur a planté (et quoi faire)", c => WhyAsync(c));
+        }
+
+        // ───────── Interface ─────────
+
+        /// <summary>Bandeau en haut de la page d'un serveur qui vient de planter.</summary>
+        private static View Banner(ViewContext ctx)
+        {
+            var v = new View();
+            var s = ctx.Server;
+            var record = s?.GetData<CrashHistory>()?.Records.FirstOrDefault();
+            if (record == null || record.Seen || record.Diagnoses.Count == 0) return v;
+            // Le serveur a redémarré depuis : plus la peine d'afficher le bandeau
+            if (s.IsRunning && DateTime.Now - record.Time > TimeSpan.FromMinutes(10)) return v;
+
+            var d = record.Diagnoses[0];
+            v.Card(null, c =>
+            {
+                c.Header("💥 « " + s.Name + " » a planté (" + record.Time.ToString("HH:mm") + ")", r =>
+                    r.Button("J'ai compris", a => { MarkSeen(a.Server); return Task.CompletedTask; }, small: true));
+                Describe(c, d);
+                if (record.Diagnoses.Count > 1)
+                    c.Text("Autres pistes : " + string.Join(" · ", record.Diagnoses.Skip(1).Take(3).Select(x => x.Title)) + " — voir l'onglet « Diagnostic ».", TextStyle.Help);
+            }, Tone.Danger);
+            return v;
+        }
+
+        /// <summary>Onglet « Diagnostic » : derniers plantages expliqués, et analyse de la console à la demande.</summary>
+        private static View Tab(ViewContext ctx)
+        {
+            var v = new View();
+            var s = ctx.Server;
+            if (s == null) return v;
+            CrashRecord now;
+            lock (manual) manual.TryGetValue(s.Name, out now);
+
+            v.Card(null, c =>
+            {
+                c.Header("🩺 Diagnostic", r => r.Button("Analyser la console maintenant", a =>
+                {
+                    var record = AnalyzeNow(a.Server, 0);
+                    lock (manual) manual[a.Server.Name] = record;
+                    return Task.CompletedTask;
+                }, ButtonStyle.Primary, small: true));
+                c.Text("Quand le serveur plante, le launcher cherche la cause dans la console et l'explique ici. " +
+                       "Le bouton analyse la console tout de suite (utile si le serveur refuse de démarrer).", TextStyle.Help);
+                if (now != null)
+                {
+                    if (now.Diagnoses.Count == 0)
+                        c.Notice("Rien de connu trouvé dans la console. Si le serveur ne marche pas, regarde ses dernières lignes dans l'onglet Console.");
+                    foreach (var d in now.Diagnoses) c.Box(b => Describe(b, d));
+                }
+            });
+
+            var history = s.GetData<CrashHistory>()?.Records ?? new List<CrashRecord>();
+            v.Card("Derniers plantages", c =>
+            {
+                if (history.Count == 0) c.Text("Aucun plantage enregistré. Tant mieux !", TextStyle.Dim);
+                foreach (var r in history)
+                {
+                    c.Box(b =>
+                    {
+                        b.Text(r.Time.ToString("dd/MM/yyyy HH:mm") + " · code " + r.ExitCode, TextStyle.Help);
+                        if (r.Diagnoses.Count == 0) b.Text("Cause inconnue : regarde la console autour de cette heure-là.");
+                        foreach (var d in r.Diagnoses.Take(3)) Describe(b, d);
+                    });
+                }
+            });
+            return v;
+        }
+
+        /// <summary>Un diagnostic : titre, explication, quoi faire, ligne en cause.</summary>
+        private static void Describe(Block b, Diagnosis d)
+        {
+            b.Title(d.Title);
+            b.Text(d.Explanation);
+            if (d.Fix.Count > 0) b.List(d.Fix);
+            if (d.Evidence != null) b.Code(d.Evidence);
         }
 
         private static void OnStopped(IServerContext s, StopInfo info)
@@ -50,7 +127,7 @@ namespace Lsx.CrashAnalyzer
                     s.Warn("Diagnostic : " + d.Title + ". " + (d.Fix.Count > 0 ? d.Fix[0] : ""));
                     Host.Alert(s, "crash", "error", "« " + s.Name + " » a planté : " + d.Title, d.Explanation + (d.Fix.Count > 0 ? " " + d.Fix[0] : ""));
                 }
-                Updated?.Invoke(s.Name);
+                Host.Ui.Refresh(s.Name);
             }
             catch (Exception ex) { Host.Log("analyse impossible : " + ex.Message); }
         }
@@ -92,7 +169,6 @@ namespace Lsx.CrashAnalyzer
             if (h == null || h.Records.Count == 0 || h.Records[0].Seen) return;
             h.Records[0].Seen = true;
             s.SetData(h);
-            Updated?.Invoke(s.Name);
         }
 
         private static Task<int> WhyAsync(ICommandContext c)

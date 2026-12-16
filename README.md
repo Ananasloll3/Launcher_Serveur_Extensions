@@ -30,7 +30,7 @@ Ajoute une entrée dans `catalogue.json` (le script garde les entrées qu'il n'a
 ```json
 {
   "id": "son-extension", "name": "Son extension", "description": "…", "author": "Pseudo",
-  "version": "1.2.0", "api": 1, "type": "code", "icon": "⭐",
+  "version": "1.2.0", "api": 2, "type": "code", "icon": "⭐",
   "repo": "https://github.com/pseudo/son-extension",
   "download": "https://github.com/pseudo/son-extension/releases/download/v1.2.0/son-extension.lsx",
   "sha256": "<empreinte du .lsx>", "official": false, "games": [ "Minecraft Java" ]
@@ -47,18 +47,53 @@ Sans passer par le catalogue, n'importe qui peut installer une extension depuis 
 2. Dans `extension.json`, change l'`id` (minuscules et tirets), le nom et la description. Dans le `.csproj`, change `AssemblyName` et `RootNamespace`, puis le nom de la `.dll` dans `entry`.
 3. `dotnet build -c Release` fabrique `bin/<id>.lsx`. Pour l'essayer : page Extensions → « Choisir le fichier… », ou `lsrv ext install bin/<id>.lsx`.
 
-Une extension est une bibliothèque .NET 10 (C# et Razor) qui utilise uniquement le **SDK** (`Launcher_Serveur.Sdk`) :
+Une extension est une bibliothèque .NET 10 (C#) qui utilise uniquement le **SDK** (`Launcher_Serveur.Sdk`). Depuis l'API 2, **chaque extension tourne dans son propre processus** : si elle plante ou se bloque, le launcher et les serveurs continuent, et le launcher la relance (3 fois au plus en 5 minutes, ensuite elle reste arrêtée avec un bouton « Relancer »).
 
-- **`IExtension.Start(host)`** est appelé au chargement : c'est là que tout se branche.
+- **`IExtension.Start(host)`** est appelé au démarrage de l'extension : c'est là que tout se branche.
 - **Événements** : `host.BeforeStart` (juste avant le lancement d'un serveur), `host.Line` (chaque ligne de console), `host.Stopped` (arrêt ou plantage).
 - **Serveurs** : `host.Servers`, `host.GetServer(nom)`. Pour chaque serveur : dossier, jeu, port, plugins/mods (`Addons` : installation depuis Modrinth), commandes, variables d'environnement au lancement, et données propres à l'extension (`GetData` / `SetData`).
-- **Interface** : `host.Ui.Add(UiSlot.ServerTab | ServerAddress | ServerTop | Settings, typeof(MonComposant), titre, quand)`. Les composants reçoivent le paramètre `ServerName` et peuvent injecter `IExtensionUi` (messages, confirmations, copier, ouvrir un lien). Ils peuvent utiliser les styles du launcher : `card`, `btn primary`, `notice`, `help`, `dim`, `tunnel-card`…
+- **Interface** : l'extension **décrit** ce qu'elle affiche, le launcher le dessine avec son propre style (dans la fenêtre comme dans l'interface web) :
+
+  ```csharp
+  host.Ui.AddView(UiSlot.ServerTab, "Mon onglet", ctx =>
+  {
+      var v = new View();
+      v.Card("Mon onglet", c =>
+      {
+          c.Text("Port : " + ctx.Server.Port, TextStyle.Help);
+          c.Button("Envoyer « say Bonjour »", async a =>
+          {
+              await a.Server.SendCommandAsync("say Bonjour");
+              a.Success("Envoyé.");
+          }, ButtonStyle.Primary);
+      });
+      return v;
+  }, ViewFilter.MinecraftJava);
+  ```
+
+  Endroits : `ServerTab` (onglet), `ServerAddress` (fenêtre 🔗 Adresse), `ServerTop` (bandeau en haut d'un serveur), `Settings` (Paramètres).
+  Éléments : `Card`, `Box`, `Header`, `Row`, `Stack`, `Title`, `Text`, `Notice`, `Badge`, `List`, `Code`, `CopyRow`, `Link`, `Progress`, `Log`, `Button`, `Toggle`, `Input`, `Choice`. Dans les textes, `**gras**`.
+  La vue est recalculée à chaque affichage et après chaque action. Dans une action : `a.Value("id")`, `a.IsChecked("id")`, `a.Number("id")` pour lire les champs, `a.Success` / `a.Error` (bulle), `a.ConfirmAsync`, `a.Log` (journal en direct, pour les installations), `a.Copy`, `a.OpenUrl`. Pour redessiner depuis ailleurs (après un événement) : `host.Ui.Refresh(nomDuServeur)`.
 - **Terminal (lsrv)** : `host.Commands.Add("nom", "usage", "description", ctx => …)`.
 - **Alertes** : `host.Alert(serveur, clé, "warning", titre, message)` (cloche du launcher, et Discord si le bot est actif).
 
+### Permissions
+
+Dans `extension.json`, `"api": 2` et la liste de ce que l'extension doit pouvoir faire avec les serveurs. Le launcher la montre avant l'installation et refuse ce qui n'est pas demandé :
+
+| Permission | Pour |
+|---|---|
+| `console` | lire la console (`RecentLines`, événement `Line`) et envoyer des commandes |
+| `launch` | l'événement `BeforeStart` et les variables d'environnement au lancement |
+| `addons` | installer, mettre à jour, activer ou désactiver des plugins et mods |
+| `control` | redémarrer les serveurs |
+
+Lire les infos d'un serveur, ses données d'extension, les alertes et l'interface ne demandent rien.
+Les permissions limitent ce que l'extension fait **dans le launcher** ; comme tout programme, elle peut toujours lire tes fichiers et aller sur internet. D'où l'importance du catalogue vérifié.
+
 Les commandes sont courtes et en anglais (`bedrock`, `map`, `why`), les textes affichés en français.
 
-Une extension faite pour une version du SDK (`"api": 1`) continue de marcher avec les versions suivantes du launcher.
+Les extensions de l'API 1 (avec des composants Razor) marchent encore, mais dans le launcher lui-même, sans cette protection : la page Extensions l'indique.
 
 ## Thème
 
