@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Lsx.GameMods</AssemblyName>
+    <RootNamespace>Lsx.GameMods</RootNamespace>
+  </PropertyGroup>
+</Project>

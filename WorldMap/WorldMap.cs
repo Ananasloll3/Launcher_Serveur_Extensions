@@ -13,6 +13,7 @@ namespace Lsx.WorldMap
             // Sous Windows, le serveur verrouille le plugin : on finit de le désactiver une fois le serveur arrêté
             host.Stopped += (s, info) => MapManager.ApplyPending(s);
             host.Ui.AddView(UiSlot.ServerTab, "Carte", ctx => MapView.RenderAsync(host, ctx), ViewFilter.MinecraftJava);
+            host.Ui.AddView(UiSlot.ServerTab, "Carte", ctx => OtherGamesMap.RenderAsync(host, ctx), ViewFilter.ForGames(OtherGamesMap.Games));
             host.Commands.Add("map", "map <serveur> [on [3d] | off | port <n>]", "Carte du monde dans le navigateur", c => MapCommand.RunAsync(host, c));
         }
     }

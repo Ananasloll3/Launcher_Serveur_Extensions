@@ -11,8 +11,8 @@
                            "type":  "code",
                            "icon":  "📱",
                            "repo":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions",
-                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.16-1944/bedrock-bridge.lsx",
-                           "sha256":  "862bd9dff1ca452a317b4605b8db4612c4e8709b2ba225382dd550b832169d2b",
+                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.17-2133/bedrock-bridge.lsx",
+                           "sha256":  "d77ffc5c754763ede8ae0cbfaa3f56f1f87417f14da7a4371e8444cab2a82d48",
                            "official":  true,
                            "games":  [
                                          "Minecraft Java"
@@ -21,18 +21,37 @@
                        {
                            "id":  "crash-analyzer",
                            "name":  "Analyse des crashs",
-                           "description":  "Quand un serveur plante, explique pourquoi en français et dit quoi faire : mauvaise version de Java, mod manquant ou fait pour le client, mémoire, port déjà pris, monde abîmé…",
+                           "description":  "Quand un serveur plante, explique pourquoi en français et dit quoi faire : mauvaise version de Java, mod manquant ou fait pour le client, mémoire, port déjà pris, monde abîmé, mod BepInEx/Oxide cassé, Wine, steamclient… Repère aussi ces erreurs en direct, avant le plantage.",
                            "author":  "Launcher_Serveur",
-                           "version":  "1.1.0",
+                           "version":  "1.2.0",
                            "api":  2,
                            "type":  "code",
                            "icon":  "🩺",
                            "repo":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions",
-                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.16-1944/crash-analyzer.lsx",
-                           "sha256":  "f7f3912e960246bf7c7fac447c66428bef1982cfd66ca9956f7143c5327a8498",
+                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.17-2133/crash-analyzer.lsx",
+                           "sha256":  "d797b1cd3c5159e7989569621f6bde4de8d012677b2fd9ca7cc476992a4654ab",
                            "official":  true,
                            "games":  [
                                          "Tous les jeux"
+                                     ]
+                       },
+                       {
+                           "id":  "game-mods",
+                           "name":  "Mods Valheim, V Rising et Rust",
+                           "description":  "Un onglet pour chercher, installer et mettre à jour les mods de Valheim et V Rising (Thunderstore, avec BepInEx) et les plugins de Rust (uMod, avec Oxide). Dépendances comprises.",
+                           "author":  "Launcher_Serveur",
+                           "version":  "1.0.0",
+                           "api":  2,
+                           "type":  "code",
+                           "icon":  "🧩",
+                           "repo":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions",
+                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.17-2133/game-mods.lsx",
+                           "sha256":  "43f91e13b94f3e9e62f38c359d0403a6dbac903462eae105a80343ec1583d461",
+                           "official":  true,
+                           "games":  [
+                                         "Valheim",
+                                         "V Rising",
+                                         "Rust"
                                      ]
                        },
                        {
@@ -45,7 +64,7 @@
                            "type":  "theme",
                            "icon":  "☀",
                            "repo":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions",
-                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.16-1944/theme-clair.lsx",
+                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.17-2133/theme-clair.lsx",
                            "sha256":  "5d30958536baf6c88abcbd786911327719796148a40e3bc8d14b05c04d91a025",
                            "official":  true,
                            "games":  [
@@ -62,7 +81,7 @@
                            "type":  "theme",
                            "icon":  "🌊",
                            "repo":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions",
-                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.16-1944/theme-ocean.lsx",
+                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.17-2133/theme-ocean.lsx",
                            "sha256":  "78a2a389fdadf36335e1de21c3bf6815879dcdcc9bf5c750a2d50fcd2318fdfb",
                            "official":  true,
                            "games":  [
@@ -72,18 +91,21 @@
                        {
                            "id":  "world-map",
                            "name":  "Carte du monde",
-                           "description":  "Une carte de ton monde Minecraft dans le navigateur, pour toi et tes joueurs : squaremap (2D, légère) ou BlueMap (3D). Installation et réglages en un clic.",
+                           "description":  "Une carte de ton monde Minecraft dans le navigateur, pour toi et tes joueurs : squaremap (2D, légère) ou BlueMap (3D). Installation et réglages en un clic. Aussi : la carte en direct de 7 Days to Die (Web Dashboard), la carte Rust sur RustMaps et Rust+.",
                            "author":  "Launcher_Serveur",
-                           "version":  "1.1.0",
+                           "version":  "1.2.0",
                            "api":  2,
                            "type":  "code",
                            "icon":  "🗺",
                            "repo":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions",
-                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.16-1944/world-map.lsx",
-                           "sha256":  "564b0cf98eba2d0ebc7dbe07dec839fbf89abaeac39568d198e99df66dbef8b9",
+                           "download":  "https://github.com/Ananasloll3/Launcher_Serveur_Extensions/releases/download/v2026.12.17-2133/world-map.lsx",
+                           "sha256":  "fa8acabb4084025905596ad41120ab297bd4c6f3625fc99ae4f4f7fa4f558aeb",
                            "official":  true,
                            "games":  [
-                                         "Minecraft Java"
+                                         "Minecraft Java",
+                                         "7 Days to Die",
+                                         "Rust",
+                                         "Valheim"
                                      ]
                        }
                    ]

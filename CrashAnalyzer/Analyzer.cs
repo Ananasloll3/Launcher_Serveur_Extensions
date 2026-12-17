@@ -5,6 +5,8 @@ namespace Lsx.CrashAnalyzer
     /// <summary>Une cause trouvée, expliquée simplement.</summary>
     public class Diagnosis
     {
+        /// <summary>Identifiant de la règle (erreurs reconnues pendant que le serveur tourne).</summary>
+        public string Id { get; set; }
         /// <summary>Phrase courte : ce qui s'est passé.</summary>
         public string Title { get; set; }
         /// <summary>Explication en une ou deux phrases.</summary>

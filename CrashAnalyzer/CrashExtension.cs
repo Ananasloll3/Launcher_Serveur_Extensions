@@ -18,6 +18,13 @@ namespace Lsx.CrashAnalyzer
         public List<CrashRecord> Records { get; set; } = new List<CrashRecord>();
     }
 
+    /// <summary>Erreurs reconnues pendant que le serveur tourne (effacées au démarrage suivant).</summary>
+    public class LiveIssues
+    {
+        public List<Diagnosis> Items { get; set; } = new List<Diagnosis>();
+        public List<string> Dismissed { get; set; } = new List<string>();
+    }
+
     public class CrashExtension : IExtension
     {
         public static IExtensionHost Host { get; private set; }
@@ -28,9 +35,69 @@ namespace Lsx.CrashAnalyzer
         {
             Host = host;
             host.Stopped += OnStopped;
+            host.Line += OnLine;
+            host.BeforeStart += s => { lock (live) live.Remove(s.Name); s.SetData(new LiveIssues()); return Task.CompletedTask; };
+            host.Ui.AddView(UiSlot.ServerTop, null, LiveBanner);
             host.Ui.AddView(UiSlot.ServerTop, null, Banner);
             host.Ui.AddView(UiSlot.ServerTab, "Diagnostic", Tab);
             host.Commands.Add("why", "why <serveur>", "Pourquoi le serveur a planté (et quoi faire)", c => WhyAsync(c));
+        }
+
+        // ───────── Erreurs reconnues en direct ─────────
+
+        private static readonly Dictionary<string, LiveIssues> live = new Dictionary<string, LiveIssues>(StringComparer.OrdinalIgnoreCase);
+
+        private static LiveIssues Live(IServerContext s)
+        {
+            lock (live)
+            {
+                LiveIssues l;
+                if (!live.TryGetValue(s.Name, out l)) live[s.Name] = l = s.GetData<LiveIssues>() ?? new LiveIssues();
+                return l;
+            }
+        }
+
+        private static void OnLine(IServerContext s, ConsoleLineInfo line)
+        {
+            var d = GameRules.Match(s.GameId, line.Text);
+            if (d == null) return;
+            var l = Live(s);
+            lock (l)
+            {
+                if (l.Items.Any(i => i.Id == d.Id)) return;
+                l.Items.Add(d);
+            }
+            try { s.SetData(l); } catch { }
+            s.Warn("Problème connu : " + d.Title + ". " + d.Explanation);
+            Host.Ui.Refresh(s.Name);
+        }
+
+        /// <summary>Bandeau des erreurs connues repérées dans la console, pendant que le serveur tourne.</summary>
+        private static View LiveBanner(ViewContext ctx)
+        {
+            var v = new View();
+            var s = ctx.Server;
+            if (s == null) return v;
+            var l = Live(s);
+            List<Diagnosis> shown;
+            lock (l) shown = l.Items.Where(i => !l.Dismissed.Contains(i.Id)).ToList();
+            foreach (var d in shown)
+            {
+                var issue = d;
+                v.Card(null, c =>
+                {
+                    c.Header("⚠ " + issue.Title, r => r.Button("Masquer", a =>
+                    {
+                        var x = Live(a.Server);
+                        lock (x) if (!x.Dismissed.Contains(issue.Id)) x.Dismissed.Add(issue.Id);
+                        a.Server.SetData(x);
+                        return Task.CompletedTask;
+                    }, small: true));
+                    c.Text(issue.Explanation);
+                    if (issue.Evidence != null) c.Code(issue.Evidence);
+                }, Tone.Warning);
+            }
+            return v;
         }
 
         // ───────── Interface ─────────
@@ -141,7 +208,9 @@ namespace Lsx.CrashAnalyzer
             {
                 Time = DateTime.Now,
                 ExitCode = exitCode,
-                Diagnoses = Analyzer.Analyze(lines, report, exitCode, s.IsMinecraftJava),
+                Diagnoses = Analyzer.Analyze(lines, report, exitCode, s.IsMinecraftJava)
+                    .Concat(GameRules.Analyze(lines, s.GameId)).GroupBy(d => d.Title).Select(g => g.First())
+                    .OrderBy(d => d.Priority).ToList(),
             };
         }
 

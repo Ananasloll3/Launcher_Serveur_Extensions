@@ -5,8 +5,9 @@ Ce dépôt contient les extensions officielles du launcher de serveurs, et le **
 | Extension | Dossier | Ce qu'elle fait |
 |---|---|---|
 | 📱 Pont Bedrock ↔ Java | `Bedrock/` | Les joueurs Bedrock rejoignent un serveur Java (Geyser, Floodgate, ViaVersion) |
-| 🩺 Analyse des crashs | `CrashAnalyzer/` | Explique pourquoi un serveur a planté et quoi faire |
-| 🗺 Carte du monde | `WorldMap/` | Carte du monde dans le navigateur (squaremap 2D ou BlueMap 3D) |
+| 🩺 Analyse des crashs | `CrashAnalyzer/` | Explique pourquoi un serveur a planté et quoi faire, et repère les erreurs connues en direct (tous les jeux) |
+| 🧩 Mods Valheim, V Rising et Rust | `GameMods/` | Mods BepInEx (Thunderstore) et plugins Oxide (uMod) : recherche, installation, mises à jour |
+| 🗺 Carte du monde | `WorldMap/` | Carte du monde dans le navigateur (squaremap 2D ou BlueMap 3D), carte 7 Days to Die, RustMaps |
 | ☀ Thème clair, 🌊 Thème Océan | `Themes/` | Couleurs de l'interface |
 
 ## Publier

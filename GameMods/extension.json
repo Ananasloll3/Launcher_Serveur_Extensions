@@ -1,0 +1,13 @@
+{
+  "id": "game-mods",
+  "name": "Mods Valheim, V Rising et Rust",
+  "description": "Un onglet pour chercher, installer et mettre à jour les mods de Valheim et V Rising (Thunderstore, avec BepInEx) et les plugins de Rust (uMod, avec Oxide). Dépendances comprises.",
+  "version": "1.0.0",
+  "author": "Launcher_Serveur",
+  "api": 2,
+  "type": "code",
+  "entry": "Lsx.GameMods.dll",
+  "icon": "🧩",
+  "games": [ "Valheim", "V Rising", "Rust" ],
+  "permissions": [ "launch" ]
+}

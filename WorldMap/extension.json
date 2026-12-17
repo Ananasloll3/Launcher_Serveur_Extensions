@@ -1,13 +1,13 @@
 {
   "id": "world-map",
   "name": "Carte du monde",
-  "description": "Une carte de ton monde Minecraft dans le navigateur, pour toi et tes joueurs : squaremap (2D, légère) ou BlueMap (3D). Installation et réglages en un clic.",
-  "version": "1.1.0",
+  "description": "Une carte de ton monde Minecraft dans le navigateur, pour toi et tes joueurs : squaremap (2D, légère) ou BlueMap (3D). Installation et réglages en un clic. Aussi : la carte en direct de 7 Days to Die (Web Dashboard), la carte Rust sur RustMaps et Rust+.",
+  "version": "1.2.0",
   "author": "Launcher_Serveur",
   "api": 2,
   "type": "code",
   "entry": "Lsx.WorldMap.dll",
   "icon": "🗺",
-  "games": [ "Minecraft Java" ],
+  "games": [ "Minecraft Java", "7 Days to Die", "Rust", "Valheim" ],
   "permissions": [ "addons", "launch", "console", "control" ]
 }

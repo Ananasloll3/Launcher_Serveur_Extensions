@@ -2,6 +2,7 @@
   <Project Path="../Launcher_Serveur.Sdk/Launcher_Serveur.Sdk.csproj" />
   <Project Path="Bedrock/Bedrock.csproj" />
   <Project Path="CrashAnalyzer/CrashAnalyzer.csproj" />
+  <Project Path="GameMods/GameMods.csproj" />
   <Project Path="WorldMap/WorldMap.csproj" />
   <Project Path="_Modele/Modele.csproj" />
 </Solution>
